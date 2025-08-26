@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Калькулятор налаштування сівалки Фаворіт 5.4</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f7f7f7; }
+    h2 { color: #2c3e50; }
+    .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); max-width: 700px; margin: auto; }
+    label { display: block; margin-top: 12px; font-weight: bold; }
+    input { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; }
+    button { margin-top: 16px; padding: 10px 20px; border: none; border-radius: 8px; background: #27ae60; color: white; font-size: 16px; cursor: pointer; }
+    button:hover { background: #219150; }
+    .result { margin-top: 20px; padding: 15px; background: #ecf9f1; border-radius: 8px; border-left: 4px solid #27ae60; }
+    .instruction { margin-top: 40px; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    .instruction h3 { color: #2c3e50; margin-top: 0; }
+    .instruction ul { margin: 10px 0 20px 20px; }
+    .download-btn { margin-top: 20px; display: inline-block; padding: 10px 20px; background: #2980b9; color: white; border-radius: 8px; text-decoration: none; font-size: 16px; }
+    .download-btn:hover { background: #1f6691; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Калькулятор налаштування сівалки Фаворіт 5.4</h2>
+
+    <label>Норма висіву (насінин/га):</label>
+    <input type="number" id="norma" value="600000">
+
+    <label>Маса 1000 насінин (г):</label>
+    <input type="number" id="m1000" value="5">
+
+    <label>Ширина захвату сівалки (м):</label>
+    <input type="number" id="width" value="5.4">
+
+    <label>Міжряддя (см):</label>
+    <input type="number" id="row" value="30">
+
+    <label>Довжина контрольного проходу (м):</label>
+    <input type="number" id="length" value="100">
+
+    <button onclick="calculate()">Розрахувати</button>
+
+    <div class="result" id="output"></div>
+
+    <a id="download" class="download-btn" href="#" download="seeder_results.txt">⬇️ Завантажити результати</a>
+  </div>
+
+  <div class="instruction" id="instruction">
+    <h3>Інструкція по налаштуванню сівалки Фаворіт 5.4 на ріпак</h3>
+
+    <h4>1. Підготовка</h4>
+    <ul>
+      <li>Очистіть бункери та висівні апарати від залишків попереднього насіння.</li>
+      <li>Встановіть сошники на потрібне міжряддя (для ріпаку – 30 см, працюємо через один сошник).</li>
+      <li>Перевірте тиск у шинах, рівномірність глибини загортання.</li>
+    </ul>
+
+    <h4>2. Вибір норми висіву</h4>
+    <ul>
+      <li>У калькуляторі введіть норму висіву у насінинах/га.</li>
+      <li>Вкажіть масу 1000 насінин (М1000) – дивіться на упаковці.</li>
+      <li>Отримайте результат у вигляді ваги на контрольний прохід.</li>
+    </ul>
+
+    <h4>3. Контрольний прохід</h4>
+    <ul>
+      <li>Відміряйте 100 м по полі.</li>
+      <li>Засипте в бункер насіння.</li>
+      <li>Відключіть одне колесо та проверніть його на відстань, що відповідає 100 м (рахуйте оберти).</li>
+      <li>Зберіть висіяне насіння у мішечок.</li>
+    </ul>
+
+    <h4>4. Зважування</h4>
+    <ul>
+      <li>Зважте висіяне насіння.</li>
+      <li>Порівняйте вагу з розрахунковим значенням калькулятора.</li>
+    </ul>
+
+    <h4>5. Регулювання варіатора</h4>
+    <ul>
+      <li>Якщо фактична вага більше → зменшіть подачу варіатора.</li>
+      <li>Якщо менше → збільште подачу.</li>
+      <li>Повторіть контрольний прохід до співпадіння з нормою.</li>
+    </ul>
+
+    <h4>6. Завершення</h4>
+    <ul>
+      <li>Після точного налаштування зробіть пробний висів на полі.</li>
+      <li>Перевірте рівномірність розподілу, за потреби – відкоригуйте.</li>
+    </ul>
+  </div>
+
+<script>
+function calculate() {
+  const norma = parseFloat(document.getElementById('norma').value);
+  const m1000 = parseFloat(document.getElementById('m1000').value);
+  const width = parseFloat(document.getElementById('width').value);
+  const row = parseFloat(document.getElementById('row').value) / 100; // см → м
+  const length = parseFloat(document.getElementById('length').value);
+
+  // Кількість насінин на 1 м²
+  const seedsPerM2 = norma / 10000;
+
+  // Кількість насінин на 1 м рядка
+  const seedsPerMRow = seedsPerM2 * row;
+
+  // Кількість насінин на контрольний прохід
+  const seedsPerPass = seedsPerMRow * length;
+
+  // Вага насіння на контрольний прохід (г)
+  const weightPass = seedsPerPass * (m1000 / 1000);
+
+  // Вага насіння на 1 га (кг)
+  const weightHa = (norma / 1000) * (m1000 / 1000);
+
+  const results = `
+    Результати:\n
+    Насінин на 1 м²: ${seedsPerM2.toFixed(1)}\n
+    Насінин на 1 м рядка: ${seedsPerMRow.toFixed(1)}\n
+    Насінин на контрольний прохід (${length} м): ${seedsPerPass.toFixed(0)}\n
+    Вага насіння на контрольний прохід: ${weightPass.toFixed(2)} г\n
+    Вага насіння на 1 га: ${weightHa.toFixed(2)} кг\n\n
+    -----------------------------\nІнструкція по налаштуванню сівалки Фаворіт 5.4 на ріпак:\n
+1. Підготовка:\n- Очистіть бункери та висівні апарати.\n- Встановіть сошники на 30 см (через один).\n- Перевірте тиск у шинах.\n\n2. Вибір норми:\n- Введіть норму та М1000 у калькулятор.\n- Отримайте вагу на контрольний прохід.\n\n3. Контрольний прохід:\n- Відміряйте 100 м по полі.\n- Засипте насіння.\n- Проверніть колесо на відповідну відстань.\n- Зберіть насіння.\n\n4. Зважування:\n- Зважте висіяне насіння.\n- Порівняйте з розрахунком.\n\n5. Регулювання варіатора:\n- Якщо більше → зменшіть подачу.\n- Якщо менше → збільште подачу.\n- Повторіть контрольний прохід.\n\n6. Завершення:\n- Зробіть пробний висів.\n- Перевірте рівномірність та відкоригуйте.\n`;
+
+  document.getElementById('output').innerHTML = results.replace(/\n/g, '<br>');
+
+  // Оновити кнопку для завантаження
+  const blob = new Blob([results], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const downloadLink = document.getElementById('download');
+  downloadLink.href = url;
+}
+</script>
+</body>
+</html>
